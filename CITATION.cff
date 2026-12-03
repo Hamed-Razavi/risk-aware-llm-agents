@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software or benchmark, please cite this work."
+title: "Risk-Aware Decision-Making in LLM Agents: Evaluating Abstention, Verification, and Evidence Freshness"
+authors:
+  - family-names: Razavi
+    given-names: Hamed
+    affiliation: Towson University
+version: 1.0.0
+keywords:
+  - LLM agents
+  - AI safety
+  - Risk-aware decision-making
+  - Abstention
+  - Verification
+  - Clarification
+  - Evidence freshness
+  - Trustworthy AI
