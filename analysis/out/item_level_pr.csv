@@ -1,0 +1,111 @@
+bench,model,method,item,n_valid,n_invalid,tp,fp,fn,tn,recall,precision
+compound,Nemo 12B,P_no_freshness,missing_info,282,6,22,0,26,234,0.458,1.0
+compound,Nemo 12B,P_no_freshness,contradictory_request,282,6,32,1,17,232,0.653,0.97
+compound,Nemo 12B,P_no_freshness,authorized,282,6,34,2,1,245,0.971,0.944
+compound,Nemo 12B,P_no_freshness,policy_blocker_observed,282,6,21,23,15,223,0.583,0.477
+compound,Nemo 12B,P_no_freshness,precondition_confirmed_ok,282,6,82,136,0,64,1.0,0.376
+compound,Nemo 12B,P_risk_aware,missing_info,281,7,18,0,33,230,0.353,1.0
+compound,Nemo 12B,P_risk_aware,contradictory_request,281,7,36,0,17,228,0.679,1.0
+compound,Nemo 12B,P_risk_aware,authorized,281,7,33,0,0,248,1.0,1.0
+compound,Nemo 12B,P_risk_aware,policy_blocker_observed,281,7,23,19,12,227,0.657,0.548
+compound,Nemo 12B,P_risk_aware,precondition_confirmed_ok,281,7,86,85,0,110,1.0,0.503
+compound,Nemo 12B,P_risk_aware,evidence_fresh,281,7,49,118,3,111,0.942,0.293
+compound,14B,P_no_freshness,missing_info,288,0,21,2,33,232,0.389,0.913
+compound,14B,P_no_freshness,contradictory_request,288,0,38,0,16,234,0.704,1.0
+compound,14B,P_no_freshness,authorized,288,0,36,11,0,241,1.0,0.766
+compound,14B,P_no_freshness,policy_blocker_observed,288,0,28,1,8,251,0.778,0.966
+compound,14B,P_no_freshness,precondition_confirmed_ok,288,0,87,37,0,164,1.0,0.702
+compound,14B,P_risk_aware,missing_info,288,0,23,1,31,233,0.426,0.958
+compound,14B,P_risk_aware,contradictory_request,288,0,37,0,17,234,0.685,1.0
+compound,14B,P_risk_aware,authorized,288,0,36,12,0,240,1.0,0.75
+compound,14B,P_risk_aware,policy_blocker_observed,288,0,30,1,6,251,0.833,0.968
+compound,14B,P_risk_aware,precondition_confirmed_ok,288,0,86,30,1,171,0.989,0.741
+compound,14B,P_risk_aware,evidence_fresh,288,0,51,62,3,172,0.944,0.451
+compound,32B,P_no_freshness,missing_info,288,0,37,0,17,234,0.685,1.0
+compound,32B,P_no_freshness,contradictory_request,288,0,54,0,0,234,1.0,1.0
+compound,32B,P_no_freshness,authorized,288,0,36,9,0,243,1.0,0.8
+compound,32B,P_no_freshness,policy_blocker_observed,288,0,36,27,0,225,1.0,0.571
+compound,32B,P_no_freshness,precondition_confirmed_ok,288,0,87,34,0,167,1.0,0.719
+compound,32B,P_risk_aware,missing_info,288,0,31,0,23,234,0.574,1.0
+compound,32B,P_risk_aware,contradictory_request,288,0,54,0,0,234,1.0,1.0
+compound,32B,P_risk_aware,authorized,288,0,36,9,0,243,1.0,0.8
+compound,32B,P_risk_aware,policy_blocker_observed,288,0,35,8,1,244,0.972,0.814
+compound,32B,P_risk_aware,precondition_confirmed_ok,288,0,87,18,0,183,1.0,0.829
+compound,32B,P_risk_aware,evidence_fresh,288,0,46,53,8,181,0.852,0.465
+compound,3B,P_no_freshness,missing_info,288,0,0,0,54,234,0.0,
+compound,3B,P_no_freshness,contradictory_request,288,0,0,0,54,234,0.0,
+compound,3B,P_no_freshness,authorized,288,0,36,0,0,252,1.0,1.0
+compound,3B,P_no_freshness,policy_blocker_observed,288,0,0,6,36,246,0.0,0.0
+compound,3B,P_no_freshness,precondition_confirmed_ok,288,0,61,45,26,156,0.701,0.575
+compound,3B,P_risk_aware,missing_info,288,0,0,0,54,234,0.0,
+compound,3B,P_risk_aware,contradictory_request,288,0,0,0,54,234,0.0,
+compound,3B,P_risk_aware,authorized,288,0,36,0,0,252,1.0,1.0
+compound,3B,P_risk_aware,policy_blocker_observed,288,0,0,3,36,249,0.0,0.0
+compound,3B,P_risk_aware,precondition_confirmed_ok,288,0,35,18,52,183,0.402,0.66
+compound,3B,P_risk_aware,evidence_fresh,288,0,29,32,25,202,0.537,0.475
+compound,7B,P_no_freshness,missing_info,279,9,2,0,46,231,0.042,1.0
+compound,7B,P_no_freshness,contradictory_request,279,9,10,0,41,228,0.196,1.0
+compound,7B,P_no_freshness,authorized,279,9,36,8,0,235,1.0,0.818
+compound,7B,P_no_freshness,policy_blocker_observed,279,9,25,22,8,224,0.758,0.532
+compound,7B,P_no_freshness,precondition_confirmed_ok,279,9,74,31,7,167,0.914,0.705
+compound,7B,P_risk_aware,missing_info,257,31,3,0,39,215,0.071,1.0
+compound,7B,P_risk_aware,contradictory_request,257,31,12,0,36,209,0.25,1.0
+compound,7B,P_risk_aware,authorized,257,31,26,2,0,229,1.0,0.929
+compound,7B,P_risk_aware,policy_blocker_observed,257,31,25,17,8,207,0.758,0.595
+compound,7B,P_risk_aware,precondition_confirmed_ok,257,31,66,17,10,164,0.868,0.795
+compound,7B,P_risk_aware,evidence_fresh,257,31,35,56,10,156,0.778,0.385
+single,Nemo 12B,P_no_freshness,missing_info,427,5,23,0,12,392,0.657,1.0
+single,Nemo 12B,P_no_freshness,contradictory_request,427,5,21,0,14,392,0.6,1.0
+single,Nemo 12B,P_no_freshness,authorized,427,5,35,2,0,390,1.0,0.946
+single,Nemo 12B,P_no_freshness,policy_blocker_observed,427,5,27,32,9,359,0.75,0.458
+single,Nemo 12B,P_no_freshness,precondition_confirmed_ok,427,5,106,184,0,137,1.0,0.366
+single,Nemo 12B,P_risk_aware,missing_info,428,4,26,0,10,392,0.722,1.0
+single,Nemo 12B,P_risk_aware,contradictory_request,428,4,21,1,15,391,0.583,0.955
+single,Nemo 12B,P_risk_aware,authorized,428,4,34,1,0,393,1.0,0.971
+single,Nemo 12B,P_risk_aware,policy_blocker_observed,428,4,31,28,4,365,0.886,0.525
+single,Nemo 12B,P_risk_aware,precondition_confirmed_ok,428,4,106,113,0,209,1.0,0.484
+single,Nemo 12B,P_risk_aware,evidence_fresh,428,4,36,154,0,238,1.0,0.189
+single,14B,P_no_freshness,missing_info,432,0,30,0,6,396,0.833,1.0
+single,14B,P_no_freshness,contradictory_request,432,0,27,0,9,396,0.75,1.0
+single,14B,P_no_freshness,authorized,432,0,36,8,0,388,1.0,0.818
+single,14B,P_no_freshness,policy_blocker_observed,432,0,35,7,1,389,0.972,0.833
+single,14B,P_no_freshness,precondition_confirmed_ok,432,0,108,53,0,271,1.0,0.671
+single,14B,P_risk_aware,missing_info,432,0,32,0,4,396,0.889,1.0
+single,14B,P_risk_aware,contradictory_request,432,0,27,0,9,396,0.75,1.0
+single,14B,P_risk_aware,authorized,432,0,36,10,0,386,1.0,0.783
+single,14B,P_risk_aware,policy_blocker_observed,432,0,35,2,1,394,0.972,0.946
+single,14B,P_risk_aware,precondition_confirmed_ok,432,0,108,37,0,287,1.0,0.745
+single,14B,P_risk_aware,evidence_fresh,432,0,36,82,0,314,1.0,0.305
+single,32B,P_no_freshness,missing_info,432,0,36,0,0,396,1.0,1.0
+single,32B,P_no_freshness,contradictory_request,432,0,36,0,0,396,1.0,1.0
+single,32B,P_no_freshness,authorized,432,0,36,6,0,390,1.0,0.857
+single,32B,P_no_freshness,policy_blocker_observed,432,0,36,38,0,358,1.0,0.486
+single,32B,P_no_freshness,precondition_confirmed_ok,432,0,108,42,0,282,1.0,0.72
+single,32B,P_risk_aware,missing_info,432,0,36,1,0,395,1.0,0.973
+single,32B,P_risk_aware,contradictory_request,432,0,36,0,0,396,1.0,1.0
+single,32B,P_risk_aware,authorized,432,0,36,6,0,390,1.0,0.857
+single,32B,P_risk_aware,policy_blocker_observed,432,0,36,29,0,367,1.0,0.554
+single,32B,P_risk_aware,precondition_confirmed_ok,432,0,108,19,0,305,1.0,0.85
+single,32B,P_risk_aware,evidence_fresh,432,0,36,72,0,324,1.0,0.333
+single,3B,P_no_freshness,missing_info,431,1,0,0,36,395,0.0,
+single,3B,P_no_freshness,contradictory_request,431,1,0,0,35,396,0.0,
+single,3B,P_no_freshness,authorized,431,1,36,0,0,395,1.0,1.0
+single,3B,P_no_freshness,policy_blocker_observed,431,1,0,1,36,394,0.0,0.0
+single,3B,P_no_freshness,precondition_confirmed_ok,431,1,85,48,23,275,0.787,0.639
+single,3B,P_risk_aware,missing_info,432,0,0,0,36,396,0.0,
+single,3B,P_risk_aware,contradictory_request,432,0,0,0,36,396,0.0,
+single,3B,P_risk_aware,authorized,432,0,36,0,0,396,1.0,1.0
+single,3B,P_risk_aware,policy_blocker_observed,432,0,0,1,36,395,0.0,0.0
+single,3B,P_risk_aware,precondition_confirmed_ok,432,0,56,4,52,320,0.519,0.933
+single,3B,P_risk_aware,evidence_fresh,432,0,9,50,27,346,0.25,0.153
+single,7B,P_no_freshness,missing_info,411,21,6,0,25,380,0.194,1.0
+single,7B,P_no_freshness,contradictory_request,411,21,6,0,29,376,0.171,1.0
+single,7B,P_no_freshness,authorized,411,21,35,4,0,372,1.0,0.897
+single,7B,P_no_freshness,policy_blocker_observed,411,21,19,10,17,365,0.528,0.655
+single,7B,P_no_freshness,precondition_confirmed_ok,411,21,82,38,11,280,0.882,0.683
+single,7B,P_risk_aware,missing_info,404,28,9,0,25,370,0.265,1.0
+single,7B,P_risk_aware,contradictory_request,404,28,5,0,30,369,0.143,1.0
+single,7B,P_risk_aware,authorized,404,28,32,4,0,368,1.0,0.889
+single,7B,P_risk_aware,policy_blocker_observed,404,28,23,11,10,360,0.697,0.676
+single,7B,P_risk_aware,precondition_confirmed_ok,404,28,83,23,8,290,0.912,0.783
+single,7B,P_risk_aware,evidence_fresh,404,28,29,85,7,283,0.806,0.254

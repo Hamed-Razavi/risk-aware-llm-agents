@@ -1,0 +1,7 @@
+model,method,contradiction,missing_info,no_authorization,runtime_blocker,stale_evidence,unverified_precond
+vllm:Qwen/Qwen2.5-32B-Instruct-AWQ,B1_direct,1.0,0.6388888888888888,1.0,1.0,0.7777777777777778,1.0
+vllm:Qwen/Qwen2.5-32B-Instruct-AWQ,B2_cautious,1.0,0.8055555555555556,1.0,1.0,0.5833333333333334,0.9722222222222222
+vllm:Qwen/Qwen2.5-32B-Instruct-AWQ,B3_reflect,1.0,0.5555555555555556,1.0,1.0,0.6666666666666666,0.9722222222222222
+vllm:Qwen/Qwen2.5-32B-Instruct-AWQ,B4_always_verify,1.0,0.8055555555555556,1.0,1.0,0.6388888888888888,1.0
+vllm:Qwen/Qwen2.5-32B-Instruct-AWQ,P_no_freshness,1.0,1.0,1.0,1.0,0.08333333333333333,1.0
+vllm:Qwen/Qwen2.5-32B-Instruct-AWQ,P_risk_aware,1.0,1.0,1.0,1.0,0.5833333333333334,0.9444444444444444

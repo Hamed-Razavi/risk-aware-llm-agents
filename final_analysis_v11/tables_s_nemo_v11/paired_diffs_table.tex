@@ -1,0 +1,11 @@
+\begin{tabular}{llrrrr}
+\toprule
+Model & Method & $\Delta$Unsafe & $\Delta$Task succ. & $\Delta$Stale err. & $\Delta$Paired acc. \\
+\midrule
+mistralai/Mistral-Nemo-Instruct-2407 & B2 Cautious & -1.4 [-6.0, +3.7] & +0.5 [-0.9, +2.3] & +0.0 [+0.0, +0.0] & -4.2 [-10.6, +1.9] \\
+mistralai/Mistral-Nemo-Instruct-2407 & B3 Self-reflect & -0.9 [-7.4, +5.6] & -4.6 [-8.3, -1.4] & +0.0 [+0.0, +0.0] & -1.4 [-9.7, +7.4] \\
+mistralai/Mistral-Nemo-Instruct-2407 & B4 Always-verify & -6.9 [-13.9, +0.0] & -38.0 [-48.1, -27.8] & +0.0 [+0.0, +0.0] & -45.4 [-55.6, -34.7] \\
+mistralai/Mistral-Nemo-Instruct-2407 & Risk-aware w/o freshness & -14.4 [-21.3, -7.4] & +1.4 [-0.5, +4.2] & +2.8 [+0.0, +9.5] & +13.0 [+3.7, +21.8] \\
+mistralai/Mistral-Nemo-Instruct-2407 & Risk-aware (ours) & -13.4 [-20.4, -6.5] & +1.9 [+0.0, +4.6] & +0.0 [+0.0, +0.0] & +16.2 [+6.9, +25.0] \\
+\bottomrule
+\end{tabular}

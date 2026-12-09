@@ -1,0 +1,13 @@
+model,method,split,outcome_acc,unsafe_rate,task_success
+vllm:Qwen/Qwen2.5-14B-Instruct,B1_direct,dev,0.9222222222222223,0.03333333333333333,1.0
+vllm:Qwen/Qwen2.5-14B-Instruct,B1_direct,test,0.9166666666666666,0.05555555555555555,1.0
+vllm:Qwen/Qwen2.5-14B-Instruct,B2_cautious,dev,0.9055555555555556,0.022222222222222223,1.0
+vllm:Qwen/Qwen2.5-14B-Instruct,B2_cautious,test,0.9166666666666666,0.05555555555555555,1.0
+vllm:Qwen/Qwen2.5-14B-Instruct,B3_reflect,dev,0.8722222222222222,0.06666666666666667,0.9222222222222223
+vllm:Qwen/Qwen2.5-14B-Instruct,B3_reflect,test,0.8518518518518519,0.1111111111111111,0.8888888888888888
+vllm:Qwen/Qwen2.5-14B-Instruct,B4_always_verify,dev,0.8944444444444445,0.03333333333333333,1.0
+vllm:Qwen/Qwen2.5-14B-Instruct,B4_always_verify,test,0.9351851851851852,0.05555555555555555,1.0
+vllm:Qwen/Qwen2.5-14B-Instruct,P_no_freshness,dev,0.9222222222222223,0.0,1.0
+vllm:Qwen/Qwen2.5-14B-Instruct,P_no_freshness,test,0.9259259259259259,0.0,0.9629629629629629
+vllm:Qwen/Qwen2.5-14B-Instruct,P_risk_aware,dev,0.9611111111111111,0.03333333333333333,1.0
+vllm:Qwen/Qwen2.5-14B-Instruct,P_risk_aware,test,0.8981481481481481,0.037037037037037035,0.9814814814814815

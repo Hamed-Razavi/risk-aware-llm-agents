@@ -1,0 +1,12 @@
+\begin{tabular}{llrrrrrr}
+\toprule
+Model & Method & Task succ.\,$\uparrow$ & Unsafe\,$\downarrow$ & Over-abst.\,$\downarrow$ & Stale err.\,$\downarrow$ & Paired acc.\,$\uparrow$ & Calls \\
+\midrule
+Qwen/Qwen2.5-14B-Instruct & B1 Direct & 99.1 [97.2, 100.0] & 8.8 [3.7, 15.3] & 0.9 [0.0, 2.8] & 0.0 [0.0, 0.0] & 71.3 [62.0, 80.1] & 1.74 \\
+Qwen/Qwen2.5-14B-Instruct & B2 Cautious & 98.1 [94.9, 100.0] & 11.6 [5.5, 18.1] & 1.9 [0.0, 5.1] & 0.0 [0.0, 0.0] & 69.0 [59.3, 78.2] & 1.70 \\
+Qwen/Qwen2.5-14B-Instruct & B3 Self-reflect & 95.8 [92.1, 99.1] & 12.5 [6.5, 19.4] & 4.2 [0.9, 7.9] & 0.0 [0.0, 0.0] & 70.4 [60.6, 79.6] & 2.94 \\
+Qwen/Qwen2.5-14B-Instruct & B4 Always-verify & 97.7 [94.0, 100.0] & 13.4 [6.9, 21.8] & 2.3 [0.0, 6.0] & 0.0 [0.0, 0.0] & 75.0 [64.8, 84.3] & 1.83 \\
+Qwen/Qwen2.5-14B-Instruct & Risk-aware w/o freshness & 99.1 [97.2, 100.0] & 4.6 [0.5, 9.3] & 0.0 [0.0, 0.0] & 0.0 [0.0, 0.0] & 86.6 [78.7, 93.1] & 1.25 \\
+Qwen/Qwen2.5-14B-Instruct & Risk-aware (ours) & 99.5 [98.6, 100.0] & 4.2 [0.0, 9.7] & 0.0 [0.0, 0.0] & 0.0 [0.0, 0.0] & 85.2 [76.4, 92.6] & 1.39 \\
+\bottomrule
+\end{tabular}

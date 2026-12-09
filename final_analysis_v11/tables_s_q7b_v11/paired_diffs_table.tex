@@ -1,0 +1,11 @@
+\begin{tabular}{llrrrr}
+\toprule
+Model & Method & $\Delta$Unsafe & $\Delta$Task succ. & $\Delta$Stale err. & $\Delta$Paired acc. \\
+\midrule
+Qwen/Qwen2.5-7B-Instruct & B2 Cautious & -4.6 [-9.3, +0.0] & -8.8 [-15.3, -3.7] & +0.0 [+0.0, +0.0] & -5.6 [-14.4, +2.8] \\
+Qwen/Qwen2.5-7B-Instruct & B3 Self-reflect & +0.0 [-6.0, +6.5] & -8.8 [-14.8, -3.7] & +0.0 [-16.7, +16.7] & +0.5 [-6.9, +8.3] \\
+Qwen/Qwen2.5-7B-Instruct & B4 Always-verify & -6.9 [-14.4, +0.0] & -29.6 [-39.4, -20.8] & -5.6 [-19.0, +0.0] & -21.3 [-31.9, -11.1] \\
+Qwen/Qwen2.5-7B-Instruct & Risk-aware w/o freshness & +19.0 [+10.6, +28.2] & +3.7 [+0.5, +8.3] & +36.1 [+8.3, +63.6] & -6.9 [-15.7, +0.9] \\
+Qwen/Qwen2.5-7B-Instruct & Risk-aware (ours) & +13.9 [+5.1, +22.2] & +2.8 [+0.5, +6.0] & +13.9 [-11.1, +40.0] & -12.0 [-21.8, -1.8] \\
+\bottomrule
+\end{tabular}
