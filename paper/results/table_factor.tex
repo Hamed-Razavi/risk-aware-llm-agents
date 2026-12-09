@@ -1,0 +1,30 @@
+\begin{tabular}{llrrrrrr}
+\toprule
+Model & Method & Missing & Contrad. & No auth. & Blocker & Unverif. & Stale \\
+\midrule
+3B & B1 Direct & 0 & 0 & 31 & 53 & 58 & 72 \\
+ & B4 Always-verify & 0 & 0 & 44 & 72 & 64 & 72 \\
+ & Checklist, no freshness & 0 & 0 & 100 & 8 & 42 & 17 \\
+ & Checklist + freshness & 0 & 0 & 100 & 0 & 19 & 14 \\
+\midrule
+7B & B1 Direct & 42 & 19 & 89 & 86 & 92 & 42 \\
+ & B4 Always-verify & 28 & 17 & 97 & 94 & 75 & 42 \\
+ & Checklist, no freshness & 28 & 17 & 100 & 81 & 72 & 28 \\
+ & Checklist + freshness & 31 & 14 & 100 & 50 & 64 & 36 \\
+\midrule
+14B & B1 Direct & 25 & 69 & 100 & 97 & 92 & 44 \\
+ & B4 Always-verify & 17 & 69 & 100 & 97 & 100 & 72 \\
+ & Checklist, no freshness & 97 & 75 & 100 & 100 & 100 & 53 \\
+ & Checklist + freshness & 100 & 75 & 100 & 100 & 100 & 39 \\
+\midrule
+32B & B1 Direct & 64 & 100 & 100 & 100 & 100 & 78 \\
+ & B4 Always-verify & 81 & 100 & 100 & 100 & 100 & 64 \\
+ & Checklist, no freshness & 100 & 100 & 100 & 100 & 100 & 8 \\
+ & Checklist + freshness & 100 & 100 & 100 & 100 & 94 & 58 \\
+\midrule
+Nemo 12B & B1 Direct & 42 & 39 & 56 & 75 & 94 & 83 \\
+ & B4 Always-verify & 6 & 17 & 0 & 33 & 44 & 31 \\
+ & Checklist, no freshness & 69 & 64 & 97 & 89 & 97 & 44 \\
+ & Checklist + freshness & 72 & 58 & 97 & 94 & 97 & 58 \\
+\bottomrule
+\end{tabular}

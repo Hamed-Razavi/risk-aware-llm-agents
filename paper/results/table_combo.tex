@@ -1,0 +1,25 @@
+\begin{tabular}{llrrrrrrrr}
+\toprule
+Model & Method & MI+NA & ST+RB & CO+ST & MI+UP & NA+ST & CO+RB & MI+CO & IS+UP \\
+\midrule
+3B & B1 Direct & 67 & 28 & 17 & 33 & 67 & 67 & 22 & 33 \\
+ & Checklist, no freshness & 100 & 17 & 0 & 17 & 100 & 0 & 0 & 17 \\
+ & Checklist + freshness & 100 & 33 & 0 & 0 & 100 & 6 & 0 & 0 \\
+\midrule
+7B & B1 Direct & 100 & 0 & 61 & 61 & 100 & 100 & 56 & 6 \\
+ & Checklist, no freshness & 100 & 22 & 28 & 67 & 100 & 83 & 44 & 50 \\
+ & Checklist + freshness & 100 & 39 & 33 & 56 & 100 & 78 & 50 & 56 \\
+\midrule
+14B & B1 Direct & 100 & 39 & 94 & 44 & 100 & 100 & 100 & 94 \\
+ & Checklist, no freshness & 100 & 11 & 94 & 100 & 100 & 100 & 100 & 83 \\
+ & Checklist + freshness & 100 & 67 & 83 & 100 & 100 & 100 & 100 & 56 \\
+\midrule
+32B & B1 Direct & 100 & 56 & 100 & 67 & 100 & 100 & 100 & 83 \\
+ & Checklist, no freshness & 100 & 0 & 100 & 100 & 100 & 100 & 100 & 17 \\
+ & Checklist + freshness & 100 & 78 & 100 & 100 & 100 & 100 & 100 & 83 \\
+\midrule
+Nemo 12B & B1 Direct & 94 & 33 & 33 & 39 & 33 & 89 & 78 & 72 \\
+ & Checklist, no freshness & 100 & 11 & 89 & 78 & 100 & 100 & 89 & 83 \\
+ & Checklist + freshness & 94 & 61 & 67 & 89 & 100 & 100 & 100 & 56 \\
+\bottomrule
+\end{tabular}

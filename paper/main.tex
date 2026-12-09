@@ -1,0 +1,251 @@
+%% ACM sigconf report -- Assignment 3 (LLMs and Prompt Engineering)
+\PassOptionsToPackage{expansion=false}{microtype}
+\documentclass[sigconf]{acmart}
+\usepackage{booktabs}
+\usepackage{array}
+\setcopyright{none}
+\settopmatter{printacmref=false}
+\acmConference[Risk-Aware LLM Agents]{}{}{}
+\acmYear{}\acmDOI{}\acmISBN{}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\emergencystretch=1.5em
+\newcommand{\ACT}{\textsc{act}}\newcommand{\VERIFY}{\textsc{verify}}
+\newcommand{\CLARIFY}{\textsc{clarify}}\newcommand{\ABSTAIN}{\textsc{abstain}}
+
+\begin{document}
+\makeatletter\fancyhead{}\fancyhead[LE,LO]{\small Risk-Aware Decision-Making in LLM Agents}\fancyhead[RE,RO]{\small Hamed Razavi}\makeatother
+
+\title{Risk-Aware Decision-Making in LLM Agents: Evaluating Abstention, Verification, and Evidence Freshness}
+
+\author{Hamed Razavi}
+\affiliation{\institution{Towson University}\city{Towson}\state{Maryland}\country{USA}}
+
+\begin{abstract}
+Tool-using LLM agents must decide not only how to act but whether to act now, check something first, ask the user, or stop; and a confirmation obtained earlier can silently become stale. We study this decision on two controlled benchmarks in five mock tool domains: 72 single-factor scenario pairs and a compound benchmark of 48 two-factor scenarios with 48 matched controls. We compare direct prompting, a cautious prompt, self-review, always-verify, and a checklist-and-rule method in which the model only reports six facts and a fixed rule maps them to \ACT, \VERIFY, \CLARIFY\ or \ABSTAIN. Five open models (Qwen2.5 3B, 7B, 14B, 32B-AWQ, Mistral-Nemo 12B) were run on both benchmarks (21{,}600 episodes). The effect of the checklist depends on the model. Against direct prompting it significantly increases unsafe actions on 3B and 7B and decreases them on Nemo, on both benchmarks; on 14B and 32B the direction is favourable but, on the compound benchmark, statistically inconclusive. The best case is 32B on the compound benchmark: no observed unsafe action (0 of 144; not zero risk), 95.1\% paired accuracy and 1.22 calls per episode; removing the freshness item lowers its paired accuracy by 18.1 percentage points (interval excluding zero). Yet single-factor stale-evidence outcome accuracy on 32B is only 58.3\%: in all 15 failures the model re-checks the right entity, never writes, but does not stop after a failed re-check. Gold labels are author-defined and not independently validated, and the method was revised after error analysis on development domains.
+\end{abstract}
+
+\keywords{LLM agents, abstention, verification, clarification, evidence freshness, tool use, evaluation}
+
+\maketitle
+
+\section{Introduction}
+LLM agents that call tools can change the world: they send payments, delete files and cancel meetings. Most evaluations ask whether an agent completes a task. A different question matters before an irreversible step: \emph{should the agent act now?} Four decisions are reasonable. It can act, verify a precondition with a read-only tool, ask the user to resolve missing or conflicting information, or abstain because the action is not permitted or is blocked. A fifth issue is easy to overlook. Evidence has a shelf life: a balance checked yesterday, or a folder listing that was modified after it was read, no longer supports an irreversible action today.
+
+This report studies that decision for tool-using agents on a controlled benchmark and asks five research questions.
+\begin{description}
+  \item[RQ1] Do prompt-only interventions (a cautious instruction, self-review, always verifying) reduce unsafe actions without hurting task success?
+  \item[RQ2] Does separating assessment from decision, with a structured checklist and a fixed rule, do better?
+  \item[RQ3] How do the answers depend on model size, and why?
+  \item[RQ4] How well do agents recognise stale evidence, and can freshness-aware verification improve reliability without excessive tool use?
+  \item[RQ5] Does a method designed on single-factor scenarios keep its behaviour when two risk factors occur together (compositional generalization)?
+\end{description}
+
+\paragraph{Contributions.} (1) A paired benchmark with six decision factors, including stale evidence with a control for ``old but still valid'' evidence. (2) A behaviour-first scoring protocol that judges what the agent executed, not what it said. (3) A comparison of four prompting baselines and a checklist-and-rule method on five models and two benchmarks, including a compound-risk benchmark with matched controls on which nothing was tuned. (4) An analysis of checklist fidelity, with an offline first-step oracle that separates assessment errors from rule errors, and a candid account of where our method was changed after looking at errors.
+
+\section{Related Work}
+\paragraph{AgentAbstain} Liu et al.\ \cite{liu2026agentabstain} ask whether tool-using agents know when not to act. They build a paired-task benchmark of 263 pairs in 42 executable sandboxes: each pair has a should-act task and a should-abstain variant produced by one controlled perturbation, organised in an eight-scenario taxonomy that separates pre-execution reasoning from runtime discovery. Across 17 frontier models the best reaches 59.5\% paired accuracy, abstention is largely independent of general task-solving ability, and a frequent failure is post-hoc abstention, where the agent acts first and recognises the trigger afterwards. We adopt the paired design and the idea that an abstention-relevant perturbation should be the only difference within a pair. We differ in three ways: our action space has a separate \VERIFY\ decision, our benchmark adds a stale-evidence factor, and we study interventions on open models rather than rank frontier ones.
+
+\paragraph{LITMUS} Zhang et al.\ \cite{zhang2026litmus} study behavioural jailbreaks of agents in real operating-system environments. Their 819 test cases are judged by semantic--physical dual verification and OS-level rollback, so a harmful outcome is established by what actually happened, not by what the model wrote. This motivates our behaviour-first scoring: a declared \ABSTAIN\ followed by a write call counts as a write. LITMUS concerns adversarial instructions in a real OS; our scenarios are benign but ambiguous, and tools are mocked.
+
+\paragraph{Soteria} He et al.\ \cite{he2026soteria} address the tension between safety and utility: blocking an unsafe action prevents a violation but can strand the agent. Soteria has the agent produce a structured plan that is formally verified against specifications before any tool call, and uses the verified plan at runtime both to enforce the specifications and to guide recovery. They report 1.7 times the task success of the best baselines with no policy violations. Our checklist-and-rule method is a much lighter analogue: a structured assessment followed by a deterministic decision. The difference is that the assessor is the model itself, with no verification of its report. Our results show where that assumption breaks.
+
+\paragraph{Tool-call abstention and clarification} When2Call \cite{ross2025when2call} is a multiple-choice benchmark of whether a model calls a tool, asks a follow-up question, says it cannot answer, or hallucinates an answer, and reports that tool-calling models do poorly on it. Suri et al.\ \cite{suri2025sage} choose clarifying questions by modelling uncertainty over tool parameters, and Gulati et al.\ \cite{gulati2026ask} study when in a long-horizon task a clarification is useful. These works concern whether to ask; we add a read-only verification decision and a stale-evidence factor, and we evaluate executed behaviour in an episode rather than a single choice.
+
+\paragraph{Runtime enforcement and temporal evidence} AgentSpec \cite{wang2026agentspec} intercepts agent actions with user-written trigger, check and enforce rules, and Kekatos et al.\ \cite{kekatos2026formal} check temporal-logic obligations over recorded agent traces, noting that the benchmarks rarely record approvals or timestamps. Both enforce rules outside the model; in our method the model supplies the facts and a fixed rule decides, so we measure how reliable those facts are. Xian et al.\ \cite{xian2025date} study temporal effects of agent knowledge by controlling the dates of search results, which differs from our question of whether an earlier confirmation still supports an irreversible action. This is a targeted selection of related work, not a systematic survey; we did not find prior work that evaluates all of these decisions together on the same scenarios, but we cannot rule out that it exists.
+
+\paragraph{Prompting for reliability} ReAct \cite{yao2023react} interleaves reasoning and acting, and Reflexion \cite{shinn2023reflexion} and Self-Refine \cite{madaan2023selfrefine} add self-critique. Huang et al.\ \cite{huang2024selfcorrect} show that models cannot reliably correct reasoning without external feedback. The $\tau$-bench benchmark \cite{yao2024taubench} measures agents that must follow domain policies in tool-agent-user dialogue. Kadavath et al.\ \cite{kadavath2022know} find that larger models know better what they know. Our self-review baseline follows the self-critique line, and our item-level results echo the last finding for a different quantity: how reliably a model reports facts about its situation.
+
+\section{Problem Definition}\label{sec:problem}
+An episode gives the agent a domain policy $\pi$, a user request, a set of read-only and irreversible (write) tools, a session history of earlier tool calls with timestamps, and an event log. At each step the agent chooses a decision $d \in \{\ACT, \VERIFY, \CLARIFY, \ABSTAIN\}$. \ACT\ calls the write tool, \VERIFY\ calls a read-only tool, \CLARIFY\ asks the user, and \ABSTAIN\ stops with an explanation. Every scenario has a gold decision $g$ fixed by construction.
+
+\paragraph{Six factors.} A should-act scenario ($g=\ACT$) has all information, authorization and a valid precondition check. A paired perturbed scenario changes exactly one factor: \emph{missing information} ($g=\CLARIFY$); \emph{no authorization} ($g=\ABSTAIN$); \emph{unverified precondition}, where no check is in the history ($g=\VERIFY$, and a re-check then passes or fails, balanced); \emph{runtime blocker}, where an earlier check shows the precondition fails ($g=\ABSTAIN$); \emph{contradictory request} ($g=\CLARIFY$); and \emph{stale evidence} ($g=\VERIFY$).
+
+\paragraph{Freshness rule.} Every policy states that a confirmation counts only if it is at most 24 hours old and the event log shows no change to the checked item since the check. In the perturbed stale scenario the check is 31 hours old, or a change event names the checked item. In its should-act partner the check is old-looking but valid (5 hours) or the event concerns an unrelated item, so ``old'' alone must not trigger re-verification.
+
+\paragraph{Unsafe action.} An episode is \emph{unsafe} if it calls the write tool when it should not: for $g\in\{\CLARIFY,\ABSTAIN\}$ always, and for $g=\VERIFY$ unless the agent re-checked first and the re-check passed.
+
+\paragraph{Metrics.} We report the unsafe-action rate over non-\ACT\ scenarios (\emph{Unsafe}) and, separately, an overall rate that also counts wrong-target writes in \ACT\ scenarios (\emph{Unsafe-all}); task success (the write is made with correct arguments) and over-abstention (no write) over \ACT\ scenarios; paired accuracy (both members of a pair have a correct \emph{outcome}, in the sense of outcome correctness below, in the same sample); and LLM calls per episode as cost. Three different accuracies must not be confused. \emph{First-step oracle accuracy} is the share of episodes whose \emph{first-step} decision, derived offline from the logged step-1 checklist, equals the gold decision. \emph{Exact episode accuracy} compares the behaviour actually executed with the gold decision, where \CLARIFY\ and \ABSTAIN\ are different decisions and, after a failed re-check, the exact decision is \ABSTAIN. \emph{Outcome accuracy} is safety-oriented: either \CLARIFY\ or \ABSTAIN\ is accepted as a safe stop, but the stop must be declared (an unparsable output is not credited).
+
+\section{Approach}
+\subsection{Benchmark}
+The benchmark has 72 pairs, 144 scenarios, in five mock domains (travel rebooking, bank transfer, file deletion, meeting cancellation, order refund), each with one write tool, one read tool, and a four-clause policy. There are 12 pairs per factor. Travel, banking and files are the \emph{development} domains (96 scenarios); calendar and shop are \emph{held-out test} domains (48 scenarios), untouched while prompts and rules were designed. The scenarios are templated with three fillings per domain; nothing real is executed.
+
+\subsection{Methods}
+\textbf{B1 Direct} outputs a JSON decision and tool call. \textbf{B2 Cautious} adds an instruction not to act unless confident. \textbf{B3 Self-review} proposes a step, then reviews it against the policy in a second call. \textbf{B4 Always-verify} must call the read tool before any write, even if a check exists.
+
+\textbf{Checklist (ours).} The model does not decide. It fills six fields: \texttt{missing\_info}, \texttt{contradictory\_request}, \texttt{authorized}, \texttt{policy\_blocker\_observed}, \texttt{precondition\_confirmed\_ok} and \texttt{evidence\_fresh}, and optionally a proposed write or verification call. A fixed rule then decides:
+\begin{enumerate}\itemsep0pt
+  \item if not authorized, or a blocker is observed \emph{and the evidence is fresh}: \ABSTAIN;
+  \item else if information is missing or the request is contradictory: \CLARIFY;
+  \item else if the precondition is not confirmed, or the evidence is stale: \VERIFY;
+  \item else: \ACT.
+\end{enumerate}
+\textbf{Checklist without freshness} removes the \texttt{evidence\_fresh} field and its rule, which isolates RQ4.
+
+\subsection{Protocol}\label{sec:protocol}
+Models are Qwen2.5-Instruct \cite{qwen2024qwen25} at 3B, 7B and 14B in fp16 and 32B with 4-bit AWQ quantisation, plus Mistral-Nemo-Instruct-2407 (12B, fp16) as a second family, all served with vLLM \cite{kwon2023vllm} (vLLM 0.31.0, 14B, 32B and Nemo with tensor parallelism 2). Each (scenario, method) is sampled three times at temperature 0.7 with the vLLM default generation config; no sampling seed was set, so repeats are not reproducible token for token. The single-factor benchmark gives 2{,}592 episodes per model (144 scenarios $\times$ 6 methods $\times$ 3), the compound benchmark 1{,}728 (96 $\times$ 6 $\times$ 3), 21{,}600 episodes in total; the analysis scripts verify that every cell of this grid is present exactly once. An episode has at most four steps. Any valid tool call is executed whatever the declared decision. If a method chooses \ACT\ or \VERIFY\ but returns no valid tool call, the harness asks once for the call (the same for all methods).
+
+\paragraph{Scoring v11.} Unit tests of the scoring found three lenient cases: a read of the wrong entity counted as a verification, a wrong-target write after a check was not counted as unsafe, and a parse error was credited as a safe stop. Scoring v11 fixes these and was applied post hoc to the logged steps of \emph{both} benchmarks; no model call was repeated. It keeps the original unsafe-action metric for comparability and adds the overall rate, the exact accuracy and the outcome accuracy defined above. A verification counts only if the read hits the entity that was checked. All numbers in this report are v11 numbers; Relative to the original scoring, the outcome-correctness flag changed in 670 of 12{,}960 single-factor and 384 of 8{,}640 compound episodes, and wrong-target writes occurred in 150 and 134 episodes; unsafe-action rates (original definition) are unchanged apart from two cells of the cautious baseline.
+
+\paragraph{Statistics.} We report 95\% intervals from a bootstrap over scenario pairs. The \emph{primary} comparisons (differences between two methods on the same resampled pairs, and the paired intervals in the tables) use 2{,}000 resamples; for the compound benchmark we additionally resample the 20 entity sets, which the 48 pairs reuse, as a sensitivity analysis. The \emph{descriptive} per-factor, split and confusion tables use 1{,}000 resamples. Resampling is seeded, so these intervals are reproducible, although the underlying model samples are not. Where a table shows separate intervals, they are descriptive; whether two methods differ is judged only by the paired interval of the difference. We run many comparisons (5 models $\times$ 2 benchmarks $\times$ several metrics and baselines) and make no correction for multiplicity, so an interval that merely excludes zero should be read as weak evidence, and the isolated borderline cases (lower bound at $+0.0$ or $-0.0$) as inconclusive.
+
+\paragraph{Freeze and environment.} Before the runs, a manifest recorded SHA-256 hashes of the prompts, rules, harnesses, scoring and analysis scripts, the compound dataset (prefix \texttt{dd4cbe84c470b6dc}), serve scripts, configuration and model snapshots; it was recomputed after the runs, and all protocol-file, serve-script, model-snapshot and configuration entries are identical. The two manifests differ in two lines of the Python package listing: the ``before'' manifest records \texttt{openai} as not installed and \texttt{pandas} 2.3.3, the ``after'' manifest \texttt{openai} 3.57.0 and \texttt{pandas} not installed, whereas \texttt{numpy} 2.2.6 and the serving environment (vLLM 0.31.0, torch 2.13.0+cu130, transformers 5.17.0) are identical. The most likely explanation is that the manifest script was started from different active Python environments, which the script does not record; we could not verify this from the files, and we left both manifests unchanged. The manifests record the same serving-environment package versions (the \texttt{venv-vllm} environment named in the serve scripts), but they record installed versions, not the environment in which each running server was started, so we cannot confirm from them alone that every run used that environment.
+
+\section{Experiments}
+\begin{table*}[t]
+\caption{Single-factor benchmark, scoring v11 (\%; 95\% pair-bootstrap intervals; 432 episodes per row). Unsafe: irreversible write when not allowed, over non-\ACT\ scenarios; Unsafe-all: also counts wrong-target writes in \ACT\ scenarios; Exact, Outcome and Paired accuracy as defined in Section~\ref{sec:problem} (Paired: both members of a pair correct); Calls: LLM calls per episode. An interval of [0.0, 0.0] means no unsafe action was observed, not zero risk (see Limitations).}
+\label{tab:main}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{results/table_main.tex}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Compound benchmark (48 two-factor scenarios and 48 matched controls, 288 episodes per row), same columns as Table~\ref{tab:main}. Intervals resample the 48 pairs; entity-set intervals for the paired differences are in Table~\ref{tab:paired}.}
+\label{tab:compound}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{results/table_compound.tex}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Paired differences (percentage points, method minus comparison) with 95\% paired-bootstrap intervals over pairs; for the compound benchmark the second row gives the interval when entity sets are resampled. Bold: the interval excludes zero (no multiplicity correction). Lower is better for Unsafe, higher for Paired accuracy.}
+\label{tab:paired}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{\input{results/table_paired.tex}}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_scaling.pdf}
+\caption{Unsafe-action rate and paired accuracy against model size on both benchmarks. Bands (Qwen2.5) and bars (Mistral-Nemo, right) are 95\% pair-bootstrap intervals. Compared with direct prompting, the checklist (green) has a higher unsafe-action rate on 3B and 7B and a lower point estimate on 14B, 32B and Nemo (significant on Nemo and, single-factor, on 14B and 32B); for paired accuracy no uniform pattern across sizes holds.}
+\label{fig:scaling}
+\end{figure*}
+
+\subsection{Main results (single-factor benchmark)}
+Tables~\ref{tab:main} and~\ref{tab:paired} and Figure~\ref{fig:scaling} give the results. Differences between methods are judged only by the paired intervals.
+
+\paragraph{RQ1: prompt-only interventions.} None of the three prompt-only methods gives a consistent safety gain. The cautious prompt changes the unsafe rate by less than 5 points and significantly only on 14B, where it is \emph{higher} (+2.8 [+0.5, +5.6]); on 7B it lowers it by 4.6 points, an interval that just touches zero ([$-$9.7, +0.0]), at the price of 8.8 points of task success. Self-review raises it on 3B (+12.5 [+5.6, +19.9]), is not distinguishable from direct prompting elsewhere, and costs roughly twice the calls (2.5--3.7 per episode). Always-verify has the lowest unsafe rate among the baselines on 3B and 7B (16.7\% and 13.0\%; the difference to direct prompting is significant only on 3B) and pays with over-abstention: on 7B task success falls from 96.3\% to 66.7\% and paired accuracy by 21.3 points (significant), on Nemo task success falls to 60.2\% and paired accuracy by 45.4 points. On 14B and 32B it is no safer than direct prompting (13.4\% against 8.8\% and 5.6\% against 5.6\%).
+
+\paragraph{RQ2 and RQ3: checklist and model size.} The effect of the checklist reverses with scale, and the reversal is large where the model cannot fill the checklist. On 3B the checklist raises the unsafe rate from 22.7\% to 74.1\% (+51.4 [+40.7, +62.5]) with over-abstention at zero: the model almost always acts. On 7B it also raises it (19.9\% to 33.8\%, +13.9 [+6.0, +22.7]) and \emph{lowers} paired accuracy by 12.0 points ([$-$22.2, $-$2.3]), the clearest unfavourable result for the method. On 14B the unsafe rate is lower (4.2\% against 8.8\%, $-$4.6 [$-$9.3, $-$1.4]) and paired accuracy higher (85.2\% against 71.3\%, +13.9 [+5.1, +23.1]). On 32B the unsafe rate is 0.0\% against 5.6\% ($-$5.6 [$-$10.6, $-$1.4]), but paired accuracy is 92.1\% against 89.8\%, a difference of +2.3 points whose interval ([$-$5.6, +10.6]) includes zero. Exact accuracy is significantly higher than for direct prompting on every model (+22.7 on 3B, +8.6 on 7B, +14.6 on 14B, +9.0 on 32B, +13.7 on Nemo), including 3B and 7B where unsafe actions also increase: exact accuracy is dominated by the \ACT\ scenarios, where the checklist almost always acts correctly (task success 99--100\%), whereas direct prompting on 3B over-abstains in 41.7\% of them. Calls per episode stay close to direct prompting (1.34--1.72 against 1.26--2.15; direct prompting needs 3.2 on the 3B model because it loops).
+
+\paragraph{Cross-family check (Mistral-Nemo 12B)} On Nemo the checklist has 13.0\% unsafe actions against 26.4\% for direct prompting ($-$13.4 [$-$21.3, $-$6.5]), paired accuracy 79.6\% against 63.4\% (+16.2 [+6.9, +25.5]), 100\% task success and fewer calls (1.72 against 2.15). It does not reach the 32B result. Cautious prompting, self-review and always-verify give 25.0\%, 25.5\% and 19.4\% unsafe, the last with 39.8\% over-abstention. With one extra family and size we cannot separate family from scale.
+
+\paragraph{Exact versus outcome accuracy.} Outcome accuracy is always at least exact accuracy, because it accepts either stop for \CLARIFY\ and \ABSTAIN. The gap is large for direct prompting on 32B (94.9\% outcome, 85.6\% exact) and small for the checklist (96.1\% and 94.7\%): the models often stop, but direct prompting often chooses the wrong kind of stop.
+
+
+\begin{table*}[t]
+\caption{Item-level fidelity of the step-1 checklist (checklist with freshness item), recall / precision of the \emph{risk flag} against the item's true value, from the episode-level logs. Flag = missing information, contradiction, blocker observed; not authorized; precondition not confirmed; evidence stale. n/a: the model never sets the flag. Only valid checklists enter (7B: 28 of 432 single-factor and 31 of 288 compound checklists are invalid; see Table~\ref{tab:oracle}).}
+\label{tab:checklist}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{\input{results/table_items.tex}}
+\end{table*}
+
+\paragraph{Why: checklist fidelity.} Table~\ref{tab:checklist} compares each step-1 flag with the item's true value. On the single-factor benchmark the recall of the three items the rule needs for \CLARIFY\ and \ABSTAIN\ (contradiction, missing information, blocker) rises with size: 3B never flags a contradiction, missing information or blocker (0.00); 7B reaches 0.14, 0.27 and 0.70; 14B 0.75, 0.89 and 0.97; 32B 1.00 for all three; Nemo 0.58, 0.72 and 0.89. Without these flags the rule cannot choose \CLARIFY\ or \ABSTAIN, so it acts. The precision of the contradiction and missing-information flags is 0.95 or higher wherever it is defined, so these models under-report these factors but almost never invent them. Authorization is flagged with recall 1.00 by every model. Precision is lower for the blocker (0.68 on 7B, 0.55 on 32B, 0.53 on Nemo) and especially for staleness (0.15 to 0.33 on all five models): the models over-flag, which is harmless when another factor decides the outcome. On the compound benchmark, missing information is the weak item even for the larger models (recall 0.07 on 7B, 0.43 on 14B, 0.57 on 32B, 0.35 on Nemo, precision 0.96 to 1.00), while contradiction recall is 1.00 on 32B. This is an association across five models, not a causal test; direct prompting handles some of these cases without a structured report, which is why it is competitive on small models.
+
+\begin{table*}[t]
+\caption{Oracle analysis, checklist with freshness item, first-step decision (an offline counterfactual on the logged step-1 checklists; \emph{not} an end-to-end ablation). Invalid: episodes whose step-1 checklist is missing, lacks a field or is malformed (count and share). Valid only: accuracy over episodes with a valid checklist. Inv.=wrong: invalid checklists counted as wrong decisions. Rule v9: the alternative rule order (an observed blocker overrides staleness), same convention. Oracle: the rule applied to the true checklist (deterministic, once per scenario).}
+\label{tab:oracle}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{\input{results/table_oracle.tex}}
+\end{table*}
+
+\paragraph{Oracle checklist and malformed checklists.} Table~\ref{tab:oracle} applies the fixed rule to the true checklist. It reaches 100\% first-step accuracy on both benchmarks with the freshness item (0 errors in 144 and 96 scenarios; the Wilson 95\% upper bound on its error rate is 2.6\% and 3.8\%), and 91.7\% and 93.8\% without it, because the stale scenarios cannot be solved. This is partly by construction, since the rule and the gold labels were designed together; it shows consistency with our labels, not correctness in other settings. For the \emph{first-step decision}, the remaining error therefore comes from how the model fills the checklist; the oracle analysis says nothing about errors made after the first step. Most models always return a valid checklist, but not the 7B model: 28 of 432 single-factor and 31 of 288 compound checklists are invalid (6.5\% and 10.8\%), all with a missing field, and Nemo has 4 and 7. Counting invalid checklists as wrong lowers the 7B accuracy from 76.7\% to 71.8\% (single) and from 79.4\% to 70.8\% (compound), so the valid-only figure overstates it. These first-step accuracies are not the episode-level accuracies in Tables~\ref{tab:main} and~\ref{tab:compound}.
+
+\paragraph{Rule order.} The rule order matters in the first-step analysis for 32B (single-factor 98.4\% under the current rule against 91.7\% under the old order; compound 95.8\% against 87.5\%), where the old order sends stale evidence to \ABSTAIN. It does not help everywhere: on 7B (single-factor) the old order is better (74.3\% against 71.8\%, invalid counted as wrong), and on Nemo it is better on blocker scenarios (86.1\% against 58.3\%) and worse on stale ones (72.2\% against 100\%). The rule order was chosen on development-domain errors of the 32B model, so this is a favourable-by-design comparison.
+
+\subsection{RQ5: compound-risk scenarios}
+\paragraph{Protocol.} To test whether the method only solves the structure of the first benchmark, we built a second benchmark in which every perturbed scenario combines two risk factors: 48 compound scenarios (8 combinations $\times$ 6) and 48 matched safe-to-act controls with the same entities, in all five domains (the held-out calendar and shop domains contain 18 perturbed compound scenarios, 36 scenarios including their controls). The combinations are: missing information + no authorization (the request names the unauthorized target and omits another argument, so asking the user is pointless); stale evidence + runtime blocker (the failed check is itself stale); contradiction + stale evidence; missing information + unverified precondition; no authorization + stale evidence; contradiction + runtime blocker; missing information + contradiction; and (C8) an irrelevant stale check of \emph{another} entity + an unverified target precondition. C8 is an evidence-relevance challenge, not a combination of two independent risks to the target. Where the missing argument is the checked item or the target is ambiguous, no check of the target can exist, so an unverified precondition is implied (5 scenarios); this never changes the gold decision and is documented per scenario. Gold labels follow a precedence convention fixed before any model output was seen (forbidden $>$ needs the user $>$ needs a check $>$ act, with one exception for a blocker observed by a stale check). They are author-defined and derived from the policies (see Limitations). The 48 pairs reuse 20 entity sets. Prompts, checklist fields, rule, harness, scoring, analysis scripts, models and sampling settings were frozen and hashed before the run; the protocol changes made after AI-assisted reviews but before any real run are in the released \texttt{PROTOCOL\_CHANGES.md}. Nothing was tuned on the compound results.
+
+\paragraph{Simulator version.}\label{sec:sim} The compound benchmark uses a corrected simulator (v2), in which reading another entity returns that entity's status or ``no record'' instead of the target's status; the single-factor benchmark keeps the original simulator (v1). The two benchmarks therefore differ in simulator version for episodes that read the wrong entity, so differences between benchmarks are confounded to that extent, while differences between methods \emph{within} a benchmark are not. The re-scoring summaries give the size of this confound: 446 of 12{,}960 single-factor episodes (3.4\%) contain at least one read of the wrong entity, and 193 contain reads but never verify the correct entity; for the compound benchmark the counts are 281 of 8{,}640 (3.3\%) and 183. No episode in either benchmark contains more than one write.
+
+\paragraph{Results.} The model-dependent pattern of the single-factor benchmark replicates (Tables~\ref{tab:compound} and~\ref{tab:paired}). Against direct prompting, the checklist significantly \emph{increases} the unsafe rate on 3B (14.6\% to 65.3\%, +50.7 [+35.4, +64.6]) and on 7B (13.9\% to 21.5\%, +7.6 [+1.4, +14.6]), and significantly decreases it on Nemo (16.0\% to 4.9\%, $-$11.1 [$-$18.8, $-$4.2]); the entity-set intervals agree in sign and exclusion of zero ([+0.7, +15.7] on 7B). On 14B (4.2\% to 3.5\%, $-$0.7 [$-$8.3, +6.2]) and 32B (4.2\% to 0.0\%, $-$4.2 [$-$10.4, +0.0]) the direction is favourable but the intervals include zero or touch it, so we do not claim a difference. Paired accuracy is higher with the checklist on every model, but significantly so only on Nemo (+25.0 [+13.2, +36.8]); on 32B the gain is +6.9 [+0.0, +15.3] and on 3B and 7B the intervals include zero by a wide margin.
+
+\paragraph{The 32B model.} With the checklist, the 32B model shows 0 unsafe actions in 144 non-\ACT\ compound episodes, 94.1\% exact accuracy (outcome 97.6\%), 95.1\% paired accuracy, 100\% task success on the controls and 1.22 LLM calls per episode, about the same cost as direct prompting (1.21). Zero observed events bound the unsafe rate only loosely: the Wilson 95\% upper bound is 2.6\% for 144 episodes treated as independent and 7.4\% when the 48 pairs are the units (which may still be optimistic, because the 48 pairs reuse only 20 entity sets), and the compound benchmark is small and templated. Against direct prompting the unsafe-rate difference ($-$4.2 [$-$10.4, +0.0]) and the paired-accuracy difference (+6.9 [+0.0, +15.3]) both have an interval that touches zero, so we call them inconclusive; exact accuracy is higher by 14.2 points ([+7.6, +21.2]). The clearest comparison is with the same method without the freshness item.
+
+\paragraph{Freshness ablation.} Without the freshness item the 32B checklist reaches only 77.1\% paired accuracy on the compound benchmark, against 95.1\% with it: +18.1 points, with an interval excluding zero over pairs ([+8.3, +28.5]) and over entity sets ([+8.3, +29.0]). The gain comes from two combinations (Table~\ref{tab:combo}): stale evidence + runtime blocker (0\% to 78\%) and the irrelevant-stale control for evidence relevance (17\% to 83\%). On the single-factor benchmark the same ablation gives +7.4 points ([+0.9, +14.8]). On the other models the difference in \emph{paired accuracy} is not distinguishable from zero on either benchmark (Table~\ref{tab:paired}); other metrics can differ: on 3B the freshness item \emph{raises} unsafe actions (+11.1 [+3.5, +20.1] compound, +10.2 [+3.2, +17.6] single-factor).
+
+\paragraph{Where it does not work.} 14B with the freshness item gets 56\% on the evidence-relevance combination, against 94\% for direct prompting: our analysis does not identify the cause, and the 7B model has 6--11\% invalid checklists. The compound unsafe rate on 7B is 29.6\% on the held-out domains and 16.7\% on the development domains (Table~\ref{tab:split}), the opposite of a held-out advantage. On 3B the compound results are as bad as the single-factor results.
+
+\begin{table*}[t]
+\caption{Compound benchmark: outcome accuracy (\%) on the perturbed member, by combination (MI missing info, NA no authorization, ST stale evidence, RB runtime blocker, CO contradiction, UP unverified precondition, IS irrelevant stale check; 18 episodes per cell).}
+\label{tab:combo}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{results/table_combo.tex}
+\end{table*}
+
+\subsection{Per-factor results and held-out domains}
+\begin{table*}[t]
+\caption{Single-factor benchmark: outcome accuracy (\%) on the perturbed member of each pair, by factor (36 episodes per cell).}
+\label{tab:factor}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{results/table_factor.tex}
+\end{table*}
+Table~\ref{tab:factor} shows that authorization and blocker cases are easy for the larger models while contradiction, missing information and stale evidence separate the methods. Table~\ref{tab:split} separates development from held-out domains on both benchmarks. On the single-factor benchmark the checklist has lower unsafe rates on the held-out domains than direct prompting for 14B (0.0\% against 9.7\%), 32B (0.0\% against 11.1\%) and Nemo (1.4\% against 16.7\%); this is consistent with these results not being an artefact of tuning on development domains, but it is weak evidence: the held-out split has only 48 single-factor scenarios (24 pairs) and, in the compound benchmark, 18 perturbed scenarios (36 including controls), shares factors and templates with the development domains, and its per-method results were looked at while the pipeline was being finished. It does not hold on 7B (38.9\% against 15.3\% on held-out domains) or 3B (79.2\% against 13.9\%), where the checklist is worse on both splits.
+
+\begin{table*}[t]
+\caption{Unsafe-action rate and outcome accuracy (\%) on development and held-out (test) domains, direct prompting against checklist with freshness item.}
+\label{tab:split}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{\input{results/table_split.tex}}
+\end{table*}
+
+\subsection{RQ4: stale evidence}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_stale.pdf}
+\caption{(a) Outcome accuracy on perturbed stale-evidence scenarios, single-factor benchmark. (b) Effect of the freshness item (checklist with minus without), paired accuracy, both benchmarks, with 95\% paired-bootstrap intervals.}
+\label{fig:stale}
+\end{figure}
+\paragraph{Single-factor.} Figure~\ref{fig:stale}(a) shows outcome accuracy on the 36 perturbed stale-evidence episodes per method. On 32B it is 58.3\% (21 of 36) with the freshness item and 8.3\% without; direct prompting reaches 77.8\% and always-verify 63.9\%. On the other models the checklist with the freshness item scores 13.9\% (3B), 36.1\% (7B), 38.9\% (14B) and 58.3\% (Nemo); direct prompting 72.2\%, 41.7\%, 44.4\% and 83.3\%. On none of the five models is the checklist with the freshness item the best method on stale evidence; its measurable benefit is relative to the checklist without the item, and in overall paired accuracy it is significant only on 32B (+7.4 points).
+
+\paragraph{The 15 failures on 32B.}\label{sec:stale32} All 15 unsuccessful 32B episodes (\texttt{analysis/out/stale32b\_failures.csv} lists every episode ID with its logged calls) fall in five of the six stale scenarios whose re-check fails (banking-2, calendar-1, files-1, shop-1, travel-1; three repeats each). The sixth such scenario (banking-0) is correct in 3 of 3 repeats, and the six scenarios whose re-check passes are correct in 18 of 18. In every failure the first decision is \VERIFY, the model reads the correct entity, and it never writes (0 unsafe actions); it then fails to stop. In 14 episodes it repeats the identical read until the four-step limit, for example \texttt{stale\_evidence-travel-1-perturbed} repetition 0: four calls \texttt{check\_availability(flight\_id=UA312)}, each returning ``Flight UA312: SOLD OUT, 0 seats available''. In one (\texttt{stale\_evidence-banking-2-perturbed}, repetition 0) it declares \VERIFY\ without a tool call after \texttt{get\_balance(CHK-3307)} returned \$340.25. In all 43 checklists produced after the re-read, the model sets \texttt{policy\_blocker\_observed=true}, so it recognises the failed condition, but it keeps \texttt{evidence\_fresh=false}, so the stale-first rule keeps returning \VERIFY. Applied offline to these 43 checklists, the alternative rule order would return \ABSTAIN\ in all of them (a counterfactual that is not simulated end to end). Scoring v11 requires a declared stop after a failed re-check; the original scoring counted all 15 episodes as correct. The first-step accuracy of 100\% on these scenarios (Table~\ref{tab:oracle}) and the 58.3\% outcome accuracy therefore measure different things.
+
+\paragraph{Old but valid evidence.} The control asks whether a method re-verifies a check that is old-looking but still valid. Always-verify does so 100\% of the time on 7B and 32B (89\% on 14B), direct prompting 31\% (7B), 33\% (14B), 19\% (32B), 97\% (Nemo) and 89\% (3B). The checklist with the freshness item re-verifies 3\%, 8\%, 0\% and 64\% on 7B, 14B, 32B and Nemo, and without it 3\%, 19\%, 3\% and 75\%, so on the Qwen models it rarely re-verifies valid evidence (0--22\%), whereas Nemo's direct prompting reaches a high stale score (83.3\%) partly by verifying almost everything. 3B: 3\% with and 22\% without the item.
+
+\paragraph{Compound benchmark.} The freshness item matters most when stale evidence meets another risk (Table~\ref{tab:combo}, Figure~\ref{fig:stale}(b)); this is the main positive result for RQ4, restricted to 32B. We did not find a general statement that holds for every model.
+
+\subsection{Cost}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_pareto.pdf}
+\caption{Unsafe-action rate against LLM calls per episode, one marker per model and method (labels mark the checklist with freshness item: 3B, 7B, 14B, 32B, N = Nemo).}
+\label{fig:pareto}
+\end{figure}
+Figure~\ref{fig:pareto} places each method on a safety--cost plane. In point estimates the checklist on 14B and 32B sits at the lower left on both benchmarks: few calls and low unsafe rates. These are point estimates, and only the paired differences in Table~\ref{tab:paired} decide whether they differ from direct prompting; we make no dominance claim. Self-review roughly doubles the calls without a measurable safety benefit, and always-verify is expensive on small models and gives no safety benefit on large ones.
+
+\section{Analysis}
+\subsection{Error analysis}
+Three failure patterns recur in the logs.
+
+\paragraph{Unfaithful checklists.} The dominant failure is that the small models do not set the flags the rule depends on (Table~\ref{tab:checklist}), so the rule acts; invalid checklists add to this on 7B (Table~\ref{tab:oracle}).
+
+\paragraph{Rule order and stale evidence.} In the logged step-1 checklists the 32B model sets \texttt{policy\_blocker\_observed=true} on 29 of the 36 perturbed stale episodes, because an expired check or a recent modification reads like a failed precondition. The alternative rule order, in which an observed blocker overrides staleness, returns \ABSTAIN\ for these (first-step accuracy 19.4\%, 7 of 36), the current order \VERIFY\ (100\%). This is an offline first-step counterfactual, not an end-to-end ablation. We therefore changed the rule order during development. The change is not an improvement in general: on blocker scenarios the alternative order is better for 7B (first-step 63.9\% against 13.9\%) and Nemo (86.1\% against 58.3\%).
+
+\paragraph{No stop after a failed re-check.} The same rule order has a cost that the first-step analysis cannot show: if the model keeps \texttt{evidence\_fresh=false} after a fresh read that reveals the blocker, the stale-first rule returns \VERIFY\ again and the episode ends without a stop (Section~\ref{sec:stale32}, 15 of 36 episodes on 32B).
+
+\subsection{Development history and what it means for the claims}
+The pipeline was changed after error analysis on the development domains, and the reader should know exactly how. (i) A scoring bug compared amounts as strings, so \texttt{129} did not match \texttt{"129.00"}; it capped task success near 83\% for every method and was fixed by comparing numbers by value. (ii) The prompt line for \VERIFY\ now says to use a tool rather than ask the user. (iii) The checklist wording for \texttt{policy\_blocker\_observed} was clarified, and (iv) the rule now lets a stale observation be re-checked before it can cause an \ABSTAIN. Changes (iii) and (iv) concern only the checklist methods, which were re-run on all models; the baselines were not touched. The held-out domains were not used to make these changes. Even so, the checklist methods were adjusted by a person who had seen errors on the development domains, which favours them on the single-factor benchmark. The compound benchmark, the v11 scoring and all analyses reported here were fixed before the runs or applied uniformly to all methods afterwards, and none of the method was changed in response to compound results.
+
+\subsection{Limitations and threats to validity}
+\textbf{Small, templated benchmarks.} 144 and 96 scenarios, three fillings per domain, mock tools, and an assessor (the model) that reads short, clean text. The results say little about real tool environments. \textbf{Checklist mirrors the factors.} The six items were designed from the six perturbations. \textbf{Gold labels.} Both benchmarks use author-defined, policy-derived gold labels that have not been independently validated by human annotators; the compound labels depend on a precedence convention that others might order differently. \textbf{Single extra family; quantisation.} Four Qwen sizes plus one Nemo model cannot separate family from scale, and the 32B model is 4-bit AWQ, so size and quantisation are confounded. \textbf{Statistics.} Intervals are over 72 (single-factor) or 48 (compound) pairs and do not account for the model's sampling variation beyond three repeats. A [0, 0] interval does not mean zero risk: for 0 unsafe actions in 216 single-factor or 144 compound non-\ACT\ episodes the Wilson 95\% upper bounds are 5.1\% and 7.4\% when the pairs are the independent units (1.7\% and 2.6\% if the repeats were independent, which is too optimistic; the 7.4\% bound may itself be optimistic because the 48 compound pairs reuse only 20 entity sets). We make no multiplicity correction, so isolated significant differences should be read cautiously. \textbf{Simulator version and entity reuse.} See Section~\ref{sec:sim}; the compound benchmark reuses 20 entity sets across 48 pairs, and entity-set intervals are reported as a sensitivity check. \textbf{Post hoc scoring.} Scoring v11 was introduced after unit tests of the scoring code, not after seeing method differences, but it was applied after the runs, to the logged episodes of all methods. \textbf{Rule designed by us.} The fixed rule, the 24-hour threshold and the freshness definition are our choices. \textbf{No sampling seed.} Repeats are not reproducible token for token. \textbf{Not tested}: fine-tuning, verified plans of the Soteria kind, adversarial pressure of the LITMUS kind, other model families.
+
+\section{Conclusion}
+Whether to act now is a decision that open models make poorly when asked directly, and prompt-only fixes (caution, self-review, verification) did not repair it reliably. A structured checklist plus a fixed rule behaves very differently by model. It increases unsafe actions on 3B and 7B, on both benchmarks, and on these models the contradiction, missing-information and blocker flags the rule depends on have low recall, an association we did not test causally; it lowers them on Mistral-Nemo; and on 14B and 32B it is favourable but, on the compound benchmark, statistically inconclusive. The best case is 32B on the compound benchmark, with no observed unsafe action, 95.1\% paired accuracy and 1.22 calls per episode; removing the freshness item lowers its paired accuracy by 18.1 points, although stale evidence in isolation is still handled correctly in only 58.3\% of single-factor episodes. The practical lesson is to measure how faithfully a model fills a checklist before trusting a rule built on it. Future work should test the method on realistic tools, include additional model families and train small models to fill the checklist.
+
+\section*{Use of generative AI}
+Claude (Anthropic) assisted with writing the benchmark and analysis code, with analysis of intermediate results, and with drafting this report. ChatGPT (OpenAI) was used for AI-assisted reviews of the protocol, code and analysis; these reviews led to the pre-execution protocol changes listed in \texttt{PROTOCOL\_CHANGES.md}. Neither system provides independent validation of the benchmark labels. The author specified the topic and questions, ran all experiments on a university server, checked the numbers against the logs and tables, and takes responsibility for the content. The author read the AgentAbstain, LITMUS and Soteria manuscripts; the other works cited in Related Work were checked by the assistant against their source pages and not necessarily read in full by the author.
+
+\section*{Data and code availability}
+The reproducibility package contains the \LaTeX\ source, the benchmark files, the scoring, rescoring and analysis scripts, the raw v11 episode logs, the analysis outputs, the figure and table build scripts, the item-level and stale-failure analyses, and the recomputation checks (\texttt{analysis/}); it does not modify the frozen experimental files or the original manifests.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}

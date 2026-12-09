@@ -1,0 +1,78 @@
+{
+  "harness": {
+    "MAX_STEPS": 4,
+    "max_tokens_per_call": 700,
+    "format_repair": "one extra call when ACT/VERIFY has no valid tool call (all methods)"
+  },
+  "methods": [
+    "B1_direct",
+    "B2_cautious",
+    "B3_reflect",
+    "B4_always_verify",
+    "P_no_freshness",
+    "P_risk_aware"
+  ],
+  "decision_rule": "v10 (stale-first: a blocker does not force ABSTAIN when the checklist marks the evidence stale)",
+  "sampling": {
+    "temperature": 0.7,
+    "repeats": 3,
+    "workers": 16,
+    "sampling_seed": "not set (vLLM default); repeats are therefore not reproducible token-for-token"
+  },
+  "serving": {
+    "engine": "vLLM (OpenAI-compatible)",
+    "dtype": "half",
+    "max_model_len": 4096,
+    "generation_config": "vllm",
+    "host": "127.0.0.1"
+  },
+  "models": [
+    {
+      "tag": "q3b",
+      "id": "Qwen/Qwen2.5-3B-Instruct",
+      "tensor_parallel": 1,
+      "quantization": null
+    },
+    {
+      "tag": "q7b",
+      "id": "Qwen/Qwen2.5-7B-Instruct",
+      "tensor_parallel": 1,
+      "quantization": null
+    },
+    {
+      "tag": "q14b",
+      "id": "Qwen/Qwen2.5-14B-Instruct",
+      "tensor_parallel": 2,
+      "quantization": null
+    },
+    {
+      "tag": "q32b",
+      "id": "Qwen/Qwen2.5-32B-Instruct-AWQ",
+      "tensor_parallel": 2,
+      "quantization": "AWQ 4-bit"
+    },
+    {
+      "tag": "nemo",
+      "id": "mistralai/Mistral-Nemo-Instruct-2407",
+      "tensor_parallel": 2,
+      "quantization": null
+    }
+  ],
+  "seeds": {
+    "validation_sample": 2026,
+    "analyze_bootstrap": 0,
+    "metrics_v11_bootstrap": 0
+  },
+  "bootstrap": {
+    "primary_script": "metrics_v11.py",
+    "unit_main": "scenario pair",
+    "unit_sensitivity": "entity set (compound; equals the pair for single-factor)",
+    "resamples_main": 2000,
+    "resamples_sensitivity": 2000,
+    "seed": 0,
+    "descriptive_tables": "analyze.py (per-factor, split, confusion; its own pair bootstrap uses 1000 resamples, seed 0, and is not used for method comparisons)"
+  },
+  "simulator": "v1 (frozen harness.py) for the single-factor benchmark; v2 (sim2/harness.py, make_sim2.py: a read of another entity returns that entity's status or no record) for the compound benchmark",
+  "scoring": "v11 (score_v11.py) applied post hoc to logged steps for BOTH benchmarks; v10 values kept as *_v10",
+  "NOTE": "check every value above against the serve*.sh scripts and run commands actually used; correct this file BEFORE freezing, never after"
+}

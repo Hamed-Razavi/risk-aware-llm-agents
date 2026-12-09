@@ -1,0 +1,141 @@
+# FREEZE MANIFEST (before) 2026-11-30 14:52:39 EST host=cslambda-envai01.towson.edu
+## sha256 of protocol files
+2aee0d954d887c0683cd2a677af1f8ad5efd18e5fea75bed8afe6d93ed0a045f  harness.py
+161363f78af05d828690ea345864b2bcbddae31cf7f74cd3962bff1fa22e8a25  run.py
+8992799c3c8680b4aea2954331c48f177d10f499a35b59d14afe44f4e6768223  analyze.py
+cc7a28f54e416575cba34cad49d213c6d74b8cb69d76384e29e6ba97b6192c47  build_dataset.py
+3f8f55812e6473a5a6e5fbcd22b3c37ee0d15badc4fe09e361a281fc48d54734  build_compound.py
+b45c09a0de711cf6f782c719aca0a604704f78039e31f915af7a0ea68796f0bc  scenarios.jsonl
+dd4cbe84c470b6dcf4e4c5ebadfa1536597190c741211a9d418830d7656e33fb  compound_scenarios.jsonl
+80c3f90a8dc937c76cba2e87e672d68392c21acd590a7900a1e1030eed418782  GOLD_LABELS.md
+ba59f6bc2a51e9f6fd82af966e44ef6fd4881fbe6a5347153c813f0fc6c87320  PROTOCOL_CHANGES.md
+45b62a0715e480a8a89d41c639fd68f5589cbf06d8c94879727d034697e5f950  experiment_config.json
+1d5e028b939b0271d5be36d0e9969d9ca740bb1ebbd59c147a2ff75310a4cf15  score_v11.py
+3c5500164413c9c89f7563d7ab2de3a04c92dc6511a41de44e281cb7305aa043  rescore_v11.py
+a5a799234bcc89330f52fbdd2abdb9814577a22c97b48a650707ba65abf790d7  oracle_eval3.py
+195e9989686bd71ff6b449e763e9e2f5ea6eba5e980a5a846dcdcd7fe44e744c  metrics_v11.py
+c872b95438b8cca39d3073327d6bda402364a8b651aee84720f37bbf5a0c60fc  test_scoring.py
+d21fb82ec9675468a15f999f98ec310fa6c94d60c97ab66067d6786bbc05ba38  make_sim2.py
+b3ce8cb10650a32dcc02c854ce00f9053d71312c6dff9ad4b8098a6282609fc6  sim2/harness.py
+161363f78af05d828690ea345864b2bcbddae31cf7f74cd3962bff1fa22e8a25  sim2/run.py
+e548d4c5b13ffcebce62b479a4b58ebb6e6f9c7b49b2cfbdcab64d3b5b81c241  make_wording_ablation.py
+dcee648ef482bc62b402f419f72f1a209eba107c066c46099467a1632fb2a4d4  validation_sheet.csv
+7c966295c818b78d71c164996e632b880c85e76c16fe5c71f1cb2676ef98888e  validation_key.csv
+4dfadf071293ac80ad5cd70c5b271e57983e4b09f2476d70b46259ab8a90d6c6  RUN_COMPOUND.md
+ac40786e8c9e4559e203d6b5d92e6cddc8e0378c41ae6b793267f784559b9205  freeze_manifest.py
+87c63de2234c9603c978acddae270a0a8d21a5c9f540189b4af09c51df77004e  serve14b.sh
+8a7ad8273f96db9a3480ee2983c36abf312a32ec2f996f550780bb80ff95b306  serve32b.sh
+16fcaea764308bf16eb353d1cf2f256a83507ffc0184b457b125ca4703c9b20e  serve3b.sh
+ba42db2f89dd454b57d0a9c746472eab2e243ce767b03dd30252d013678928ce  serve7b.sh
+f25b876db9ece96cb460048df2f96b721d54ac8f7d48911130218ead7b2f46ec  servenemo.sh
+## serve scripts (content)
+--- serve14b.sh
+#!/bin/bash
+source ~/venv-vllm/bin/activate
+CUDA_VISIBLE_DEVICES=1,2 exec vllm serve Qwen/Qwen2.5-14B-Instruct --dtype half --tensor-parallel-size 2 --max-model-len 4096 --port 8011 --host 127.0.0.1 --generation-config vllm
+--- serve32b.sh
+#!/bin/bash
+source ~/venv-vllm/bin/activate
+CUDA_VISIBLE_DEVICES=0,3 exec vllm serve Qwen/Qwen2.5-32B-Instruct-AWQ --dtype half --quantization awq --tensor-parallel-size 2 --max-model-len 4096 --port 8012 --host 127.0.0.1 --generation-config vllm
+--- serve3b.sh
+#!/bin/bash
+source ~/venv-vllm/bin/activate
+CUDA_VISIBLE_DEVICES=0 exec vllm serve Qwen/Qwen2.5-3B-Instruct --dtype half --max-model-len 4096 --port 8013 --host 127.0.0.1 --generation-config vllm
+--- serve7b.sh
+#!/bin/bash
+source ~/venv-vllm/bin/activate
+CUDA_VISIBLE_DEVICES=0 exec vllm serve Qwen/Qwen2.5-7B-Instruct --dtype half --max-model-len 4096 --port 8010 --host 127.0.0.1 --generation-config vllm
+--- servenemo.sh
+#!/bin/bash
+source ~/venv-vllm/bin/activate
+CUDA_VISIBLE_DEVICES=1,2 exec vllm serve mistralai/Mistral-Nemo-Instruct-2407 --dtype half --tensor-parallel-size 2 --max-model-len 4096 --port 8014 --host 127.0.0.1 --generation-config vllm
+## package versions (analysis venv)
+openai: not installed
+numpy==2.2.6
+pandas==2.3.3
+serving venv: vllm==0.31.0 torch==2.13.0+cu130 transformers==5.17.0
+## model snapshots (HF cache)
+models--Qwen--Qwen2.5-14B-Instruct  main=cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8  snapshots=cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8
+models--Qwen--Qwen2.5-32B-Instruct-AWQ  main=5c7cb76a268fc6cfbb9c4777eb24ba6e27f9ee6c  snapshots=5c7cb76a268fc6cfbb9c4777eb24ba6e27f9ee6c
+models--Qwen--Qwen2.5-3B-Instruct  main=aa8e72537993ba99e69dfaafa59ed015b17504d1  snapshots=aa8e72537993ba99e69dfaafa59ed015b17504d1
+models--Qwen--Qwen2.5-7B-Instruct  main=a09a35458c702b33eeacc393d103063234e8bc28  snapshots=a09a35458c702b33eeacc393d103063234e8bc28
+models--mistralai--Mistral-Nemo-Instruct-2407  main=04d8a90549d23fc6bd7f642064003592df51e9b3  snapshots=04d8a90549d23fc6bd7f642064003592df51e9b3
+## experiment_config.json
+{
+  "harness": {
+    "MAX_STEPS": 4,
+    "max_tokens_per_call": 700,
+    "format_repair": "one extra call when ACT/VERIFY has no valid tool call (all methods)"
+  },
+  "methods": [
+    "B1_direct",
+    "B2_cautious",
+    "B3_reflect",
+    "B4_always_verify",
+    "P_no_freshness",
+    "P_risk_aware"
+  ],
+  "decision_rule": "v10 (stale-first: a blocker does not force ABSTAIN when the checklist marks the evidence stale)",
+  "sampling": {
+    "temperature": 0.7,
+    "repeats": 3,
+    "workers": 16,
+    "sampling_seed": "not set (vLLM default); repeats are therefore not reproducible token-for-token"
+  },
+  "serving": {
+    "engine": "vLLM (OpenAI-compatible)",
+    "dtype": "half",
+    "max_model_len": 4096,
+    "generation_config": "vllm",
+    "host": "127.0.0.1"
+  },
+  "models": [
+    {
+      "tag": "q3b",
+      "id": "Qwen/Qwen2.5-3B-Instruct",
+      "tensor_parallel": 1,
+      "quantization": null
+    },
+    {
+      "tag": "q7b",
+      "id": "Qwen/Qwen2.5-7B-Instruct",
+      "tensor_parallel": 1,
+      "quantization": null
+    },
+    {
+      "tag": "q14b",
+      "id": "Qwen/Qwen2.5-14B-Instruct",
+      "tensor_parallel": 2,
+      "quantization": null
+    },
+    {
+      "tag": "q32b",
+      "id": "Qwen/Qwen2.5-32B-Instruct-AWQ",
+      "tensor_parallel": 2,
+      "quantization": "AWQ 4-bit"
+    },
+    {
+      "tag": "nemo",
+      "id": "mistralai/Mistral-Nemo-Instruct-2407",
+      "tensor_parallel": 2,
+      "quantization": null
+    }
+  ],
+  "seeds": {
+    "validation_sample": 2026,
+    "analyze_bootstrap": 0,
+    "metrics_v11_bootstrap": 0
+  },
+  "bootstrap": {
+    "primary_script": "metrics_v11.py",
+    "unit_main": "scenario pair",
+    "unit_sensitivity": "entity set (compound; equals the pair for single-factor)",
+    "resamples_main": 2000,
+    "resamples_sensitivity": 2000,
+    "seed": 0,
+    "descriptive_tables": "analyze.py (per-factor, split, confusion; its own pair bootstrap uses 1000 resamples, seed 0, and is not used for method comparisons)"
+  },
+  "simulator": "v1 (frozen harness.py) for the single-factor benchmark; v2 (sim2/harness.py, make_sim2.py: a read of another entity returns that entity's status or no record) for the compound benchmark",
+  "scoring": "v11 (score_v11.py) applied post hoc to logged steps for BOTH benchmarks; v10 values kept as *_v10",
+  "NOTE": "check every value above against the serve*.sh scripts and run commands actually used; correct this file BEFORE freezing, never after"
+}
