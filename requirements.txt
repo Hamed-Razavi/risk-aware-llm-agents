@@ -1,0 +1,6 @@
+# Reproducing the reported numbers (reproduce.sh, analysis scripts, paper/build_v11.py)
+numpy>=1.26
+pandas>=2.0
+matplotlib>=3.8
+# Only needed to run the benchmark against a model endpoint (server_files/run.py)
+openai>=1.0

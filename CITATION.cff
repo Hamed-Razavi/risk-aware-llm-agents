@@ -1,17 +1,33 @@
 cff-version: 1.2.0
-message: "If you use this software or benchmark, please cite this work."
-title: "Risk-Aware Decision-Making in LLM Agents: Evaluating Abstention, Verification, and Evidence Freshness"
+message: "If you use this benchmark or code, please cite the paper below."
+title: "Risk-Aware Decision-Making in LLM Agents: benchmark and reproducibility package"
+type: software
 authors:
   - family-names: Razavi
     given-names: Hamed
     affiliation: Towson University
-version: 1.0.0
+repository-code: "https://github.com/Hamed-Razavi/risk-aware-llm-agents"
+license: MIT
 keywords:
   - LLM agents
-  - AI safety
-  - Risk-aware decision-making
-  - Abstention
-  - Verification
-  - Clarification
-  - Evidence freshness
-  - Trustworthy AI
+  - abstention
+  - verification
+  - clarification
+  - evidence freshness
+  - tool use
+  - evaluation
+preferred-citation:
+  type: article
+  title: "Risk-Aware Decision-Making in LLM Agents: Evaluating Abstention, Verification, and Evidence Freshness"
+  authors:
+    - family-names: Razavi
+      given-names: Hamed
+      affiliation: Towson University
+  year: 2026
+  month: 12
+  journal: "arXiv preprint"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.05236"
+  doi: "10.48550/arXiv.2612.05236"
+  url: "https://arxiv.org/abs/2612.05236"
